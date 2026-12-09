@@ -23,7 +23,7 @@ export class SynthEngine {
     this.freqData = null;
 
     this.trackIndex = 1;
-    this.audioEls = [];
+    this.audio = null;
     this.sourcesConnected = false;
     this.isPlaying = false;
     this.muted = false;
@@ -119,22 +119,21 @@ export class SynthEngine {
   }
 
   start() {
-    if (!this.audioEls.length) return;
+    if (!this.audio) return;
     this.isPlaying = true;
     this._playCurrent();
   }
 
   pause() {
     this.isPlaying = false;
-    this.audioEls.forEach((a) => a.pause());
+    if (this.audio) this.audio.pause();
     this.updateEngine(0, false);
   }
 
   resume() {
-    if (!this.audioEls.length) return;
+    if (!this.audio) return;
     this.isPlaying = true;
-    const current = this.audioEls[this.trackIndex];
-    if (current) current.play().catch(() => {});
+    this.audio.play().catch(() => {});
   }
 
   setTrack(idx) {
@@ -168,9 +167,8 @@ export class SynthEngine {
   }
 
   getProgress() {
-    const audio = this.audioEls[this.trackIndex];
-    if (!audio || !audio.duration) return 0;
-    return audio.currentTime / audio.duration;
+    if (!this.audio || !this.audio.duration) return 0;
+    return this.audio.currentTime / this.audio.duration;
   }
 
   getSpectrum(nowMs = performance.now()) {
