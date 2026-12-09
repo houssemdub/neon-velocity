@@ -605,8 +605,15 @@ window.addEventListener('keydown', (e) => {
   keys[e.code] = true;
   keyNames[e.key.toLowerCase()] = true;
 
-  if (e.key >= '1' && e.key <= String(TRACKS.length)) {
-    const track = synth.setTrack(parseInt(e.key, 10) - 1);
+  const keyNum = parseInt(e.key, 10);
+  if (!Number.isNaN(keyNum) && keyNum >= 1 && keyNum <= Math.min(9, TRACKS.length)) {
+    const track = synth.setTrack(keyNum - 1);
+    renderTrackBars();
+    if (isRunning) pushToast(`TRACK: ${track.name.toUpperCase()}`, track.color);
+  }
+  if (e.key === '[' || e.key === ']') {
+    const delta = e.key === ']' ? 1 : -1;
+    const track = synth.setTrack(synth.trackIndex + delta);
     renderTrackBars();
     if (isRunning) pushToast(`TRACK: ${track.name.toUpperCase()}`, track.color);
   }
