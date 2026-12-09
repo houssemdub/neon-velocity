@@ -67,19 +67,16 @@ export class SynthEngine {
     }
 
     if (!this.sourcesConnected) {
-      this.audioEls = TRACKS.map((track, idx) => {
-        const audio = new Audio(track.src);
-        audio.preload = 'auto';
-        audio.crossOrigin = 'anonymous';
-        audio.addEventListener('ended', () => {
-          if (this.isPlaying && this.trackIndex === idx) {
-            this.setTrack((idx + 1) % TRACKS.length);
-          }
-        });
-        const srcNode = this.ctx.createMediaElementSource(audio);
-        srcNode.connect(this.musicGain);
-        return audio;
+      this.audio = new Audio(TRACKS[this.trackIndex].src);
+      this.audio.preload = 'auto';
+      this.audio.crossOrigin = 'anonymous';
+      this.audio.addEventListener('ended', () => {
+        if (this.isPlaying) {
+          this.setTrack((this.trackIndex + 1) % TRACKS.length);
+        }
       });
+      const srcNode = this.ctx.createMediaElementSource(this.audio);
+      srcNode.connect(this.musicGain);
       this.sourcesConnected = true;
     }
   }
@@ -142,15 +139,13 @@ export class SynthEngine {
 
   setTrack(idx) {
     const nextIdx = ((idx % TRACKS.length) + TRACKS.length) % TRACKS.length;
-    if (this.audioEls.length) {
-      this.audioEls.forEach((a, i) => {
-        if (i !== nextIdx) {
-          a.pause();
-          a.currentTime = 0;
-        }
-      });
-    }
+    const changed = nextIdx !== this.trackIndex;
     this.trackIndex = nextIdx;
+    if (this.audio && changed) {
+      this.audio.pause();
+      this.audio.src = TRACKS[this.trackIndex].src;
+      this.audio.currentTime = 0;
+    }
     if (this.isPlaying) {
       this._playCurrent(true);
     }
@@ -158,10 +153,9 @@ export class SynthEngine {
   }
 
   _playCurrent(resetTime = false) {
-    const audio = this.audioEls[this.trackIndex];
-    if (!audio) return;
-    if (resetTime) audio.currentTime = 0;
-    audio.play().catch(() => {});
+    if (!this.audio) return;
+    if (resetTime) this.audio.currentTime = 0;
+    this.audio.play().catch(() => {});
   }
 
   toggleMute() {
