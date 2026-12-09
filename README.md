@@ -11,6 +11,12 @@
   <img src="https://img.shields.io/badge/Release-v1.0.0-f72585?style=for-the-badge&labelColor=0d061f" alt="v1.0.0" />
 </p>
 
+<p align="center">
+  <a href="https://houssemdub.github.io/neon-velocity/">
+    <img src="https://img.shields.io/badge/▶_PLAY_NOW-NEON_VELOCITY_LIVE-00f0ff?style=for-the-badge&labelColor=ff2a85" alt="Play Now" />
+  </a>
+</p>
+
 # NEON VELOCITY // Overdrive
 
 A 3D WebGL synthwave arcade racer powered by Three.js and Web Audio FFT spectrum analysis. Drive a curved, hilly neon highway synced to the soundtrack, thread Synth Gates to charge Overdrive and your Pulse Cannon, battle Rival Bosses, or chill in Free Roam mode.
