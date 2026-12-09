@@ -143,7 +143,7 @@ export class SynthEngine {
     if (this.audio && changed) {
       this.audio.pause();
       this.audio.src = TRACKS[this.trackIndex].src;
-      this.audio.currentTime = 0;
+      this.audio.load();
     }
     if (this.isPlaying) {
       this._playCurrent(true);
@@ -153,8 +153,18 @@ export class SynthEngine {
 
   _playCurrent(resetTime = false) {
     if (!this.audio) return;
-    if (resetTime) this.audio.currentTime = 0;
-    this.audio.play().catch(() => {});
+    if (resetTime && this.audio.readyState >= 1) {
+      this.audio.currentTime = 0;
+    }
+    const playNow = () => {
+      if (this.isPlaying) this.audio.play().catch(() => {});
+    };
+    if (this.audio.readyState >= 2) {
+      playNow();
+    } else {
+      this.audio.addEventListener('canplay', playNow, { once: true });
+      playNow();
+    }
   }
 
   toggleMute() {
